@@ -1,0 +1,351 @@
+﻿@using System.Security.Claims
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - WebWathsappClone</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/WebWathsappClone.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+    
+
+    @RenderSection("Styles", required: false)
+    <style>
+        body {
+            display: flex;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Ultra-thin sidebar */
+        .sidebar-nav {
+            width: 80px; /* Made much thinner */
+            min-height: 100vh;
+            background-color: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            padding: 10px 0;
+            transition: width 0.3s ease;
+            overflow: hidden;
+        }
+
+            /* Compact navigation items - icons only */
+            .sidebar-nav .nav-link {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.9rem;
+                text-align: center;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+                .sidebar-nav .nav-link span {
+                    font-size: 0.7rem;
+                    margin-top: 0.25rem;
+                    display: none; /* Hide text by default */
+                }
+
+            /* Compact brand logo */
+            .sidebar-nav .navbar-brand {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+                margin-bottom: 0.5rem;
+                text-align: center;
+                display: none; /* Hide text by default */
+            }
+
+                .sidebar-nav .navbar-brand i {
+                    font-size: 1.5rem;
+                }
+
+        /* Compact login partial */
+        .login-partial-container {
+            padding: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+            .login-partial-container .nav-link {
+                padding: 0.25rem;
+                text-align: center;
+            }
+
+            .login-partial-container .nav-item {
+                margin-bottom: 0.5rem;
+            }
+
+        /* Show text on hover */
+        .sidebar-nav:hover {
+            width: 180px;
+        }
+
+            .sidebar-nav:hover .navbar-brand,
+            .sidebar-nav:hover .nav-link span {
+                display: block;
+            }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container-fluid {
+            padding: 0;
+        }
+
+        /* Responsive adjustments */
+        @@media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar-nav {
+                width: 100%;
+                min-height: auto;
+                height: 60px;
+                border-right: none;
+                border-bottom: 1px solid #dee2e6;
+                display: flex;
+                padding: 0.5rem;
+                overflow: visible;
+            }
+
+                .sidebar-nav > .d-flex {
+                    flex-direction: row !important;
+                    width: 100%;
+                    align-items: center;
+                }
+
+                .sidebar-nav .navbar-brand {
+                    display: flex;
+                    margin-right: auto;
+                    margin-bottom: 0;
+                    align-items: center;
+                }
+
+                .sidebar-nav ul.nav {
+                    flex-direction: row;
+                    margin: 0 0.5rem;
+                }
+
+                .sidebar-nav .nav-item {
+                    margin: 0 0.25rem;
+                }
+
+                .sidebar-nav .nav-link span {
+                    display: none; /* Keep text hidden on mobile */
+                }
+
+            .login-partial-container {
+                margin-left: auto;
+                padding: 0;
+            }
+            /* Mobile menu - show text for active item */
+            .sidebar-nav .nav-link.active span {
+                display: block;
+            }
+        }
+    </style>  
+
+</head>
+<body>
+
+    <div id="appData" data-current-user-id="@User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier)"></div>
+    @{
+        var hideSlimNav = ViewData["HideSlimNav"] as bool? ?? false;
+    }
+    @if (!hideSlimNav)
+    {
+
+        <!-- Slim Left Sidebar Navigation -->
+        <div class="sidebar-nav">
+            <div class="d-flex flex-column h-100">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">
+                        <i class="fab fa-whatsapp"></i>
+                        <span>WHATSAPP</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <div class="search-container">
+                        <input type="text" id="searchBox2" class="form-control search-box" placeholder="Search">
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Privacy</span>
+                    </a>
+                </li>
+            </ul>
+            <div class="login-partial-container mt-auto">
+                <partial name="_LoginPartial" />
+            </div>
+        </div>
+    </div>
+    }
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <div class="container-fluid p-0">
+            <main role="main" class="pb-3">
+                @RenderBody()
+            </main>
+        </div>
+
+       
+    </div>
+
+
+
+    <!-- Search Results Modal -->
+    <div class="modal fade" id="searchResultsModal2" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Search Results</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="searchResultsContainer2">
+                    <!-- Results will be injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    
+        <script src="~/js/search2.js"></script>
+
+    
+
+
+    <script>
+                // Add this to your existing script section or create a new file
+        $(document).ready(function() {
+            // Initialize SignalR connection
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/chatHub")
+                .configureLogging(signalR.LogLevel.Information)
+                .build();
+
+            // Start the connection
+            async function startConnection() {
+                try {
+                    await connection.start();
+                    console.log("SignalR Connected.");
+                } catch (err) {
+                    console.log(err);
+                    setTimeout(startConnection, 5000);
+                }
+            };
+
+            startConnection();
+
+            // Handle received messages
+            connection.on("ReceiveMessage", (senderId, message) => {
+                // Check if this message is for the current chat
+                const currentChatUserId = $('#messagesContainer').data('current-chat-user');
+                if (currentChatUserId === senderId) {
+                    appendMessage(senderId, message, false);
+                }
+                // You might want to update the chat list to show new message indicator
+            });
+
+            // Handle contact item click
+            $('.contact-item').click(function() {
+                const userId = $(this).data('userid');
+                const userName = $(this).find('.contact-name').text();
+                const userPic = $(this).find('.contact-pic').attr('src');
+
+                loadChat(userId, userName, userPic);
+            });
+
+            // Handle sending messages
+            $('#messageInput').keypress(function(e) {
+                if (e.which === 13 && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            $('.message-input-area button:last-child').click(sendMessage);
+
+            function sendMessage() {
+                const message = $('#messageInput').val().trim();
+                if (message === '') return;
+
+                const receiverId = $('#messagesContainer').data('current-chat-user');
+                if (!receiverId) return;
+
+                // Send message via SignalR
+                connection.invoke("SendMessage", receiverId, message)
+                    .catch(err => console.error(err));
+
+                // Add message to UI immediately
+                appendMessage('currentUser', message, true);
+
+                // Clear input
+                $('#messageInput').val('');
+            }
+
+            function appendMessage(senderId, message, isCurrentUser) {
+                const messageClass = isCurrentUser ? 'sent-message' : 'received-message';
+                const messageHtml = `
+                    <div class="message ${messageClass}">
+                        <div class="message-content">${message}</div>
+                        <div class="message-time">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                    </div>
+                `;
+                $('#messagesContainer').append(messageHtml);
+                scrollToBottom();
+            }
+
+            function scrollToBottom() {
+                const container = $('#messagesContainer');
+                container.scrollTop(container[0].scrollHeight);
+            }
+
+            async function loadChat(userId, userName, userPic) {
+                // Set current chat user
+                $('#messagesContainer').data('current-chat-user', userId);
+
+                // Update chat header
+                $('.chat-user-name').text(userName);
+                $('.chat-pic').attr('src', userPic);
+
+                // Clear messages container
+                $('#messagesContainer').html('');
+
+                // Load messages from server (you'll need to implement this endpoint)
+                try {
+                    const response = await fetch(`/Chat/GetMessages?userId=${userId}`);
+                    if (response.ok) {
+                        const messages = await response.json();
+                        messages.forEach(msg => {
+                            const isCurrentUser = msg.senderId === '@User.FindFirstValue(ClaimTypes.NameIdentifier)';
+                            appendMessage(msg.senderId, msg.content, isCurrentUser);
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error loading messages:', error);
+                }
+            }
+        });
+    </script>
+
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

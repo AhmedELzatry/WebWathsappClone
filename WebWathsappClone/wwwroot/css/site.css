@@ -1,0 +1,322 @@
+/* ================================
+   Layout / Page Shell
+================================ */
+html, body {
+    height: 100%;
+}
+
+body {
+    display: flex; /* _Layout has a slim nav + main content */
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden; /* prevent double scrollbars */
+}
+
+/* main-content from _Layout */
+.main-content {
+    height: 100vh; /* full viewport height beside slim nav */
+    display: flex;
+    flex-direction: column;
+    min-height: 0; /* allow children to shrink & scroll */
+    flex: 1;
+    overflow: hidden; /* children manage their own scroll */
+}
+
+    /* Make container-fluid a flex container that fills the height */
+    .main-content > .container-fluid {
+        display: flex;
+        flex: 1;
+        min-height: 0; /* critical for inner scroll areas */
+        padding: 0; /* keep your padding reset */
+    }
+
+        /* Make <main> also flex and fill height */
+        .main-content > .container-fluid > main[role="main"] {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            padding-bottom: 0; /* remove pb-3 effect if you want zero gap */
+        }
+
+/* ================================
+   Chat App
+================================ */
+.chat-app {
+    display: flex;
+    flex: 1; /* fill available space by flex instead of height:100% */
+    min-height: 0;
+    background: #fff;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+
+/* Left column (Chats list) */
+.sidebar {
+    flex: 0 0 320px; /* fixed width like WhatsApp */
+    max-width: 360px;
+    min-width: 280px;
+    background: #f0f2f5;
+    border-right: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+    min-height: 0; /* allow inner scroll areas */
+}
+
+/* Profile (sticky) */
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #e9ecef;
+    border-bottom: 1px solid #ddd;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+.profile-pic {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Search (sticky under profile) */
+.search-container {
+    padding: 10px 12px;
+    border-bottom: 1px solid #ddd;
+    position: sticky;
+    top: 60px; /* approximate profile height */
+    z-index: 2;
+    background: #f0f2f5;
+}
+
+.search-box {
+    width: 100%;
+    border-radius: 20px;
+    padding: 8px 15px;
+    border: 1px solid #ccc;
+    outline: none;
+    font-size: 14px;
+}
+
+/* Contacts (scrolling list) */
+.contacts {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #e6e6e6;
+    transition: background 0.15s ease-in-out;
+    background: #f0f2f5;
+}
+
+    .contact-item:hover {
+        background: #e6e9ec;
+    }
+
+.contact-pic {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.contact-name {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.contact-Number {
+    font-size: 12px;
+    color: #6b7b83;
+}
+
+/* ================================
+   Right column (Chat Area)
+================================ */
+.chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: #efeae2; /* WhatsApp-like */
+}
+
+/* Header (sticky) */
+.chat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #e9ecef;
+    border-bottom: 1px solid #ddd;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+.chat-pic {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.chat-user-name {
+    font-weight: 600;
+}
+
+/* Messages (scrolling) */
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 24px 8px;
+    min-height: 0;
+}
+
+/* Message bubble rows */
+.message {
+    margin-bottom: 10px;
+    display: flex;
+}
+
+    .message.sent {
+        justify-content: flex-end;
+    }
+
+    .message.received {
+        justify-content: flex-start;
+    }
+
+    /* Bubbles */
+    /*.message .bubble {
+        position: relative;
+        padding: 7px 50px 7px 10px;*/ /* right padding leaves room for time */
+        /*border-radius: 8px;
+        max-width: 55%;
+        font-size: 14px;
+        line-height: 1.35;
+        word-wrap: break-word;
+        white-space: pre-wrap;
+        box-shadow: 0 1px 0 rgba(0,0,0,.06);
+    }
+
+    .bubble .time {
+        position: absolute;
+        right: 10px;
+        bottom: 6px;
+        font-size: 11px;
+        color: #667781;
+    }*/
+
+
+
+    .message .bubble {
+        position: relative;
+        padding: 7px 12px 20px 10px; /* Reduced right padding, increased bottom padding */
+        border-radius: 8px;
+        max-width: 55%;
+        font-size: 14px;
+        line-height: 1.35;
+        word-wrap: break-word;
+        white-space: pre-wrap;
+        box-shadow: 0 1px 0 rgba(0,0,0,.06);
+    }
+
+/* Update the time positioning */
+.bubble .time {
+    position: absolute;
+    right: 8px;
+    bottom: 5px;
+    font-size: 11px;
+    color: #667781;
+}
+
+
+    .message.sent .bubble {
+        background: #d9fdd3; /* WhatsApp green-ish */
+        border-top-right-radius: 2px;
+    }
+
+    .message.received .bubble {
+        background: #fff;
+        border-top-left-radius: 2px;
+    }
+
+/* Time stamp INSIDE bubble (bottom-right) */
+
+
+/* Old helpers (kept for compatibility but unused) */
+.message-status,
+.message-timestamp {
+    display: none;
+}
+
+/* Input area (sticky bottom) */
+.message-input-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid #ddd;
+    padding: 8px 10px;
+    background: #f7f7f7;
+}
+
+#messageInput {
+    flex: 1;
+    border: none;
+    padding: 10px 12px;
+    resize: none;
+    outline: none;
+    border-radius: 8px;
+    background: #fff;
+}
+
+#sendBtn {
+    border: none;
+    background: #128C7E;
+    color: white;
+    padding: 10px 16px;
+    cursor: pointer;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* Nice scrollbars on desktop */
+
+
+
+@media (hover: hover) and (pointer: fine) {
+    .contacts::-webkit-scrollbar, .messages::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .contacts::-webkit-scrollbar-thumb,
+    .messages::-webkit-scrollbar-thumb {
+        background: rgba(0,0,0,.2);
+        border-radius: 8px;
+    }
+}
+
+/* Mobile tweaks */
+@media (max-width: 992px) {
+    .sidebar {
+        flex-basis: 280px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        display: none;
+    }
+    /* like WhatsApp Web mobile */
+}

@@ -1,0 +1,193 @@
+﻿@model WebWathsappClone.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="profile-container">
+    <div class="profile-header">
+        <a asp-action="Index" class="back-button"><i class="fas fa-arrow-left"></i></a>
+        <h2>Edit Profile</h2>
+    </div>
+
+    <div class="profile-content">
+        <form asp-action="Edit" method="post" enctype="multipart/form-data">
+            <div class="profile-picture-section">
+                <label for="ImageFile" class="profile-picture-container">
+                    <img src="@(!string.IsNullOrEmpty(Model.ProfilePictureUrl) ? $"/images/{Model.ProfilePictureUrl}" : "/images/default-profile.png")"
+                         alt="Profile Picture" class="profile-picture-large" id="profileImagePreview">
+                    <div class="camera-overlay">
+                        <i class="fas fa-camera"></i>
+                    </div>
+                    <input type="file" asp-for="ImageFile" id="ImageFile" accept="image/*" style="display: none;">
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="FullName">Name</label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            
+
+            <div class="form-group">
+                <label>Phone</label>
+                <input value="@Model.UserName" class="form-control" disabled />
+            </div>
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-actions">
+                <button type="submit" class="save-button">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --whatsapp-green: #128C7E;
+            --whatsapp-light-green: #25D366;
+            --whatsapp-dark-green: #075E54;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .profile-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            height: 100vh;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background-color: #f0f2f5;
+            border-bottom: 1px solid #e9edef;
+        }
+
+        .back-button {
+            color: var(--whatsapp-green);
+            font-size: 20px;
+            margin-right: 15px;
+            text-decoration: none;
+        }
+
+        .profile-header h2 {
+            margin: 0;
+            font-size: 18px;
+            color: #111b21;
+        }
+
+        .profile-content {
+            padding: 20px;
+        }
+
+        .profile-picture-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-picture-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            cursor: pointer;
+        }
+
+        .profile-picture-large {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background-color: var(--whatsapp-green);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+            .form-group label {
+                display: block;
+                font-size: 14px;
+                color: #667781;
+                margin-bottom: 5px;
+            }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e9edef;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+            .form-control:disabled {
+                background-color: #f0f2f5;
+                color: #667781;
+            }
+
+        .text-danger {
+            color: #ff3b30;
+            font-size: 14px;
+        }
+
+        .form-actions {
+            margin-top: 30px;
+            text-align: right;
+        }
+
+        .save-button {
+            background-color: var(--whatsapp-green);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+            .save-button:hover {
+                background-color: var(--whatsapp-dark-green);
+            }
+    </style>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('ImageFile').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profileImagePreview').src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+}

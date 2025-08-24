@@ -1,0 +1,262 @@
+﻿
+
+
+@model WebWathsappClone.Models.HomeViewModel
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["HideSlimNav"] = false;
+}
+<!-- Pass logged-in userId to JS -->
+<div id="appData" data-current-user-id="@User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier)"></div>
+
+<div class="chat-app">
+    <!-- Left Sidebar -->
+    <div class="sidebar">
+        <!-- Profile -->
+        <div class="profile">
+            <a asp-controller="Profile" asp-action="Index">
+                <img src="@Url.Content("~/images/" + UserManager.GetUserAsync(User).Result.ProfilePictureUrl)" alt="Profile" class="profile-pic" />
+            </a>
+            <div class="profile-name">@Model.User?.FullName</div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-container">
+            <input type="text" id="searchBox" class="form-control search-box" placeholder="Search">
+        </div>
+
+        <!-- Contacts -->
+        <div class="contacts">
+            @foreach (var contact in Model.Contacts ?? new List<WebWathsappClone.Models.UserContact>())
+            {
+                <div class="contact-item" data-userid="@contact.ContactUser.Id">
+                    <img src="@Url.Content("~/images/" + @contact.ContactUser.ProfilePictureUrl)" class="contact-pic" />
+                    <div class="contact-name">@contact.ContactUser.FullName</div>
+                    <div class="contact-Number">@contact.ContactUser.UserName</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Right Chat Area -->
+    <div class="chat-area">
+        <div class="chat-header">
+            <img src="@Url.Content("~/images/defaultpicture.png")" class="chat-pic chat-profile-link"
+                 onerror="this.onerror=null;this.src='@Url.Content("~/images/defaultprofilepicture.jpg")'" />
+            <span class="chat-user-name">Select a contact</span>
+        </div>
+
+        <div class="messages" id="messagesContainer" data-current-chat-user="">
+            <!-- Messages will load here -->
+        </div>
+
+        <div class="message-input-area">
+            <textarea id="messageInput" placeholder="Type a message"></textarea>
+            <button id="sendBtn"><i class="fa fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<!-- Search Results Modal -->
+<div class="modal fade" id="searchResultsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Search Results</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="searchResultsContainer">
+                <!-- Results will be injected here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+
+    <script>
+        let connection;
+        const currentUserId = $('#appData').data('current-user-id');
+        let currentChatUserId = '';
+
+        // Initialize SignalR connection
+        async function startConnection() {
+            connection = new signalR.HubConnectionBuilder()
+                .withUrl("/chatHub")
+                .withAutomaticReconnect()
+                .build();
+
+            try {
+                await connection.start();
+                console.log('SignalR Connected.');
+
+                // Setup handlers
+                setupSignalRHandlers();
+
+            } catch (err) {
+                console.error('SignalR Connection Error: ', err);
+                setTimeout(startConnection, 5000);
+            }
+        }
+
+        function setupSignalRHandlers() {
+            // Handle incoming messages
+            connection.on("ReceiveMessage", (msg) => {
+                console.log('Received message:', msg);
+                if (msg.senderId === currentUserId) return;
+                // Only show messages for current chat
+                if (currentChatUserId &&
+                    (msg.senderId === currentChatUserId || msg.senderId === currentUserId)) {
+                    appendMessage(msg.senderId, msg.content, msg.senderId === currentUserId, msg.timestamp);
+                    scrollToBottom();
+                }
+            });
+
+            connection.on("Error", (error) => {
+                console.error('SignalR Error:', error);
+                alert('Message sending failed: ' + error);
+            });
+        }
+
+        // Load chat when contact clicked
+        $(".contact-item").on("click", async function () {
+            const userId = $(this).data("userid");
+            const userName = $(this).find(".contact-name").text();
+            const userPic = $(this).find(".contact-pic").attr("src");
+
+            currentChatUserId = userId;
+            $("#messagesContainer")
+                .data("current-chat-user", userId)
+                .html("");
+
+            $(".chat-user-name").text(userName);
+            $(".chat-pic")
+                .attr("src", userPic)
+                .attr("data-userid", userId);
+
+            await loadMessages(userId);
+        });
+
+        async function loadMessages(userId) {
+            try {
+                const response = await fetch(`/Home/GetMessages?userId=${userId}`);
+                if (response.ok) {
+                    const messages = await response.json();
+                    messages.forEach(m => {
+                        appendMessage(m.senderId, m.content, m.senderId === currentUserId, m.timestamp);
+                    });
+                    scrollToBottom();
+                }
+            } catch (error) {
+                console.error('Error loading messages:', error);
+            }
+        }
+        
+
+        // Send message
+        $("#sendBtn").on("click", sendMessage);
+        $("#messageInput").keypress(function (e) {
+            if (e.which === 13 && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        async function sendMessage() {
+            const messageText = $("#messageInput").val().trim();
+            if (!messageText) return;
+
+            const receiverId = currentChatUserId;
+            if (!receiverId) {
+                alert("Please select a contact first");
+                return;
+            }
+
+            try {
+                // Show message immediately for better UX
+                appendMessage(currentUserId, messageText, true, new Date().toLocaleString());
+
+                // Clear input and scroll
+                $("#messageInput").val("");
+                scrollToBottom();
+
+                // Send via SignalR
+                await connection.invoke("SendMessage", receiverId, messageText);
+
+            } catch (error) {
+                console.error('Error sending message:', error);
+                alert('Failed to send message');
+            }
+        }
+
+        function appendMessage(senderId, text, isMine, timestamp) {
+            const cssClass = isMine ? "sent" : "received";
+            const displayTimestamp = formatTimestamp(timestamp);
+
+            const html = `
+                <div class="message ${cssClass}">
+                    <div class="bubble">
+                      ${text}
+                      <span class="time">${displayTimestamp}</span>
+                  </div>
+                </div>`;
+
+            $("#messagesContainer").append(html);
+        }
+
+        
+
+        function formatTimestamp(timestamp) {
+            try {
+                const date = new Date(timestamp);
+                if (!isNaN(date.getTime())) {
+                    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                }
+                return timestamp;
+            } catch {
+                return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+        }
+
+        function scrollToBottom() {
+            const container = $("#messagesContainer");
+            container.scrollTop(container[0].scrollHeight);
+        }
+
+
+        $(document).on("click", ".chat-profile-link", function () {
+            // Get the contact user ID (you must set it when a chat is opened)
+            let contactUserId = $(this).data("userid");
+
+            if (contactUserId) {
+                // Redirect to that user's profile
+                window.location.href = `/Profile/Index?userId=${contactUserId}`;
+            }
+        });
+
+        
+
+        // Initialize
+        $(document).ready(function() {
+            startConnection();
+        });
+
+        // Cleanup
+        $(window).on('beforeunload', function() {
+            if (connection) {
+                connection.stop();
+            }
+        });
+    </script>
+
+
+    <script src="~/js/search.js"></script>
+}
